@@ -608,6 +608,7 @@ async def get_reels(
 async def create_reel(
     caption: str = Form(...),
     video: str = Form(...),
+    music: Optional[str] = Form(None),
     current_user_id: str = Depends(get_current_user)
 ):
     reel = Reel(
