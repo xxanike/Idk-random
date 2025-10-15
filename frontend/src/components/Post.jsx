@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Smile } from 'lucide-react';
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Smile, CheckCircle2 } from 'lucide-react';
 
 const Post = ({ post, onLike, onSave, onComment }) => {
   const [showComments, setShowComments] = useState(false);
