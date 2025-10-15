@@ -614,7 +614,8 @@ async def create_reel(
     reel = Reel(
         userId=current_user_id,
         video=video,
-        caption=caption
+        caption=caption,
+        music=music
     )
     
     await db.reels.insert_one(reel.dict())
