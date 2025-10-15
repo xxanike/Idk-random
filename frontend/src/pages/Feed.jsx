@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Stories from '../components/Stories';
 import Post from '../components/Post';
-import { mockPosts, mockUsers } from '../mock';
+import { postAPI, userAPI } from '../api';
+import { useAuth } from '../AuthContext';
 import { useToast } from '../hooks/use-toast';
 
 const Feed = () => {
