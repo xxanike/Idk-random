@@ -131,13 +131,13 @@ const Feed = () => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
             <img
-              src="https://i.pravatar.cc/150?img=68"
+              src={user?.avatar || 'https://i.pravatar.cc/150?img=68'}
               alt="Your profile"
               className="w-12 h-12 rounded-full object-cover"
             />
             <div>
-              <p className="font-semibold text-sm">you_username</p>
-              <p className="text-xs text-gray-500">Your Name</p>
+              <p className="font-semibold text-sm">{user?.username || 'you_username'}</p>
+              <p className="text-xs text-gray-500">{user?.fullName || 'Your Name'}</p>
             </div>
           </div>
           <button className="text-blue-500 text-xs font-semibold hover:text-blue-700">Switch</button>
@@ -150,16 +150,16 @@ const Feed = () => {
           </div>
 
           <div className="space-y-3">
-            {mockUsers.slice(0, 5).map(user => (
-              <div key={user.id} className="flex items-center justify-between">
+            {suggestions.slice(0, 5).map(suggestedUser => (
+              <div key={suggestedUser.id} className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <img
-                    src={user.avatar}
-                    alt={user.username}
+                    src={suggestedUser.avatar}
+                    alt={suggestedUser.username}
                     className="w-10 h-10 rounded-full object-cover"
                   />
                   <div>
-                    <p className="font-semibold text-sm">{user.username}</p>
+                    <p className="font-semibold text-sm">{suggestedUser.username}</p>
                     <p className="text-xs text-gray-500">Suggested for you</p>
                   </div>
                 </div>
