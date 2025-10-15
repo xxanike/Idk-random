@@ -664,6 +664,21 @@ async def unlike_reel(reel_id: str, current_user_id: str = Depends(get_current_u
     reel = await db.reels.find_one({"id": reel_id})
     return {"likes": len(reel.get("likes", [])), "isLiked": False}
 
+@api_router.post("/reels/{reel_id}/view")
+async def view_reel(reel_id: str, current_user_id: Optional[str] = Depends(get_optional_user)):
+    reel = await db.reels.find_one({"id": reel_id})
+    if not reel:
+        raise HTTPException(status_code=404, detail="Reel not found")
+    
+    # Increment view count
+    await db.reels.update_one(
+        {"id": reel_id},
+        {"$inc": {"views": 1}}
+    )
+    
+    reel = await db.reels.find_one({"id": reel_id})
+    return {"views": reel.get("views", 0)}
+
 # Stories Routes
 @api_router.get("/stories")
 async def get_stories(current_user_id: str = Depends(get_current_user)):
