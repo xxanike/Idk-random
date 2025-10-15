@@ -248,14 +248,16 @@ async def unfollow_user(user_id: str, current_user_id: str = Depends(get_current
 async def get_feed(
     page: int = 1,
     limit: int = 10,
-    current_user_id: str = Depends(get_current_user)
+    current_user_id: Optional[str] = None
 ):
     skip = (page - 1) * limit
+    
     posts = await db.posts.find().sort("createdAt", -1).skip(skip).limit(limit).to_list(limit)
     
-    current_user = await get_user_by_id(current_user_id)
-    saved_posts = await db.saved_posts.find({"userId": current_user_id}).to_list(1000)
-    saved_post_ids = [sp["postId"] for sp in saved_posts]
+    saved_post_ids = []
+    if current_user_id:
+        saved_posts = await db.saved_posts.find({"userId": current_user_id}).to_list(1000)
+        saved_post_ids = [sp["postId"] for sp in saved_posts]
     
     result = []
     for post in posts:
@@ -278,6 +280,9 @@ async def get_feed(
                     isVerified=comment_user.get("isVerified", False)
                 ))
         
+        is_liked = current_user_id in post.get("likes", []) if current_user_id else False
+        is_saved = post["id"] in saved_post_ids if current_user_id else False
+        
         result.append(PostResponse(
             id=post["id"],
             userId=post["userId"],
@@ -286,8 +291,8 @@ async def get_feed(
             image=post["image"],
             caption=post["caption"],
             likes=len(post.get("likes", [])),
-            isLiked=current_user_id in post.get("likes", []),
-            isSaved=post["id"] in saved_post_ids,
+            isLiked=is_liked,
+            isSaved=is_saved,
             comments=comment_responses,
             timestamp=get_relative_time(post["createdAt"]),
             isVerified=user.get("isVerified", False)
