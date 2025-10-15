@@ -6,53 +6,109 @@ import { useAuth } from '../AuthContext';
 import { useToast } from '../hooks/use-toast';
 
 const Feed = () => {
-  const [posts, setPosts] = useState(mockPosts);
+  const [posts, setPosts] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const { toast } = useToast();
 
-  const handleLike = (postId) => {
-    setPosts(posts.map(post => {
-      if (post.id === postId) {
-        return {
-          ...post,
-          isLiked: !post.isLiked,
-          likes: post.isLiked ? post.likes - 1 : post.likes + 1
-        };
-      }
-      return post;
-    }));
+  useEffect(() => {
+    fetchFeed();
+    fetchSuggestions();
+  }, []);
+
+  const fetchFeed = async () => {
+    try {
+      const response = await postAPI.getFeed();
+      setPosts(response.data.posts);
+    } catch (error) {
+      console.error('Error fetching feed:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSave = (postId) => {
-    setPosts(posts.map(post => {
-      if (post.id === postId) {
-        toast({
-          title: post.isSaved ? 'Removed from saved' : 'Post saved',
-          description: post.isSaved ? 'Post removed from your saved collection' : 'Post added to your saved collection'
-        });
-        return { ...post, isSaved: !post.isSaved };
-      }
-      return post;
-    }));
+  const fetchSuggestions = async () => {
+    try {
+      const response = await userAPI.getSuggestions();
+      setSuggestions(response.data.users);
+    } catch (error) {
+      console.error('Error fetching suggestions:', error);
+    }
   };
 
-  const handleComment = (postId, commentText) => {
-    setPosts(posts.map(post => {
-      if (post.id === postId) {
-        const newComment = {
-          id: Date.now().toString(),
-          userId: 'me',
-          username: 'you_username',
-          text: commentText,
-          avatar: 'https://i.pravatar.cc/150?img=68'
-        };
-        return {
-          ...post,
-          comments: [...post.comments, newComment]
-        };
+  const handleLike = async (postId) => {
+    const post = posts.find(p => p.id === postId);
+    try {
+      if (post.isLiked) {
+        await postAPI.unlikePost(postId);
+      } else {
+        await postAPI.likePost(postId);
       }
-      return post;
-    }));
+      
+      setPosts(posts.map(p => {
+        if (p.id === postId) {
+          return {
+            ...p,
+            isLiked: !p.isLiked,
+            likes: p.isLiked ? p.likes - 1 : p.likes + 1
+          };
+        }
+        return p;
+      }));
+    } catch (error) {
+      console.error('Error toggling like:', error);
+    }
   };
+
+  const handleSave = async (postId) => {
+    const post = posts.find(p => p.id === postId);
+    try {
+      if (post.isSaved) {
+        await postAPI.unsavePost(postId);
+      } else {
+        await postAPI.savePost(postId);
+      }
+      
+      setPosts(posts.map(p => {
+        if (p.id === postId) {
+          toast({
+            title: p.isSaved ? 'Removed from saved' : 'Post saved',
+            description: p.isSaved ? 'Post removed from your saved collection' : 'Post added to your saved collection'
+          });
+          return { ...p, isSaved: !p.isSaved };
+        }
+        return p;
+      }));
+    } catch (error) {
+      console.error('Error toggling save:', error);
+    }
+  };
+
+  const handleComment = async (postId, commentText) => {
+    try {
+      const response = await postAPI.createComment(postId, commentText);
+      setPosts(posts.map(p => {
+        if (p.id === postId) {
+          return {
+            ...p,
+            comments: [...p.comments, response.data]
+          };
+        }
+        return p;
+      }));
+    } catch (error) {
+      console.error('Error creating comment:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-gray-500">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-[470px] mx-auto pt-6">
