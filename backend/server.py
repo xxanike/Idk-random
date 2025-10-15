@@ -562,6 +562,181 @@ async def get_notifications(current_user_id: str = Depends(get_current_user)):
     
     return {"notifications": result}
 
+# Reels Routes
+@api_router.get("/reels")
+async def get_reels(
+    page: int = 1,
+    limit: int = 10,
+    current_user_id: Optional[str] = Depends(get_optional_user)
+):
+    skip = (page - 1) * limit
+    reels = await db.reels.find().sort("createdAt", -1).skip(skip).limit(limit).to_list(limit)
+    
+    result = []
+    for reel in reels:
+        user = await get_user_by_id(reel["userId"])
+        if not user:
+            continue
+        
+        is_liked = current_user_id in reel.get("likes", []) if current_user_id else False
+        
+        result.append(ReelResponse(
+            id=reel["id"],
+            userId=reel["userId"],
+            username=user["username"],
+            avatar=user["avatar"],
+            video=reel["video"],
+            caption=reel["caption"],
+            likes=len(reel.get("likes", [])),
+            isLiked=is_liked,
+            timestamp=get_relative_time(reel["createdAt"]),
+            isVerified=user.get("isVerified", False)
+        ))
+    
+    return {"reels": result, "hasMore": len(reels) == limit, "page": page}
+
+@api_router.post("/reels")
+async def create_reel(
+    caption: str = Form(...),
+    video: str = Form(...),
+    current_user_id: str = Depends(get_current_user)
+):
+    reel = Reel(
+        userId=current_user_id,
+        video=video,
+        caption=caption
+    )
+    
+    await db.reels.insert_one(reel.dict())
+    
+    user = await get_user_by_id(current_user_id)
+    
+    return ReelResponse(
+        id=reel.id,
+        userId=reel.userId,
+        username=user["username"],
+        avatar=user["avatar"],
+        video=reel.video,
+        caption=reel.caption,
+        likes=0,
+        isLiked=False,
+        timestamp="just now",
+        isVerified=user.get("isVerified", False)
+    )
+
+@api_router.post("/reels/{reel_id}/like")
+async def like_reel(reel_id: str, current_user_id: str = Depends(get_current_user)):
+    reel = await db.reels.find_one({"id": reel_id})
+    if not reel:
+        raise HTTPException(status_code=404, detail="Reel not found")
+    
+    await db.reels.update_one(
+        {"id": reel_id},
+        {"$addToSet": {"likes": current_user_id}}
+    )
+    
+    if reel["userId"] != current_user_id:
+        await create_notification(reel["userId"], current_user_id, "like_reel", reel_id)
+    
+    reel = await db.reels.find_one({"id": reel_id})
+    return {"likes": len(reel.get("likes", [])), "isLiked": True}
+
+@api_router.delete("/reels/{reel_id}/like")
+async def unlike_reel(reel_id: str, current_user_id: str = Depends(get_current_user)):
+    await db.reels.update_one(
+        {"id": reel_id},
+        {"$pull": {"likes": current_user_id}}
+    )
+    
+    reel = await db.reels.find_one({"id": reel_id})
+    return {"likes": len(reel.get("likes", [])), "isLiked": False}
+
+# Stories Routes
+@api_router.get("/stories")
+async def get_stories(current_user_id: str = Depends(get_current_user)):
+    # Get stories from users that current user follows
+    current_user = await get_user_by_id(current_user_id)
+    following = current_user.get("following", [])
+    
+    # Include current user's stories
+    user_ids = following + [current_user_id]
+    
+    # Get stories from last 24 hours
+    yesterday = datetime.utcnow() - timedelta(hours=24)
+    stories = await db.stories.find({
+        "userId": {"$in": user_ids},
+        "createdAt": {"$gte": yesterday}
+    }).sort("createdAt", -1).to_list(100)
+    
+    # Group stories by user
+    user_stories = {}
+    for story in stories:
+        user_id = story["userId"]
+        if user_id not in user_stories:
+            user = await get_user_by_id(user_id)
+            if user:
+                user_stories[user_id] = {
+                    "userId": user_id,
+                    "username": user["username"],
+                    "avatar": user["avatar"],
+                    "isVerified": user.get("isVerified", False),
+                    "stories": []
+                }
+        
+        if user_id in user_stories:
+            user_stories[user_id]["stories"].append({
+                "id": story["id"],
+                "image": story["image"],
+                "createdAt": story["createdAt"].isoformat()
+            })
+    
+    return {"userStories": list(user_stories.values())}
+
+@api_router.post("/stories")
+async def create_story(
+    image: str = Form(...),
+    current_user_id: str = Depends(get_current_user)
+):
+    story = Story(
+        userId=current_user_id,
+        image=image
+    )
+    
+    await db.stories.insert_one(story.dict())
+    
+    return {"id": story.id, "message": "Story created successfully"}
+
+@api_router.get("/stories/{user_id}")
+async def get_user_stories(user_id: str, current_user_id: str = Depends(get_current_user)):
+    # Get stories from last 24 hours
+    yesterday = datetime.utcnow() - timedelta(hours=24)
+    stories = await db.stories.find({
+        "userId": user_id,
+        "createdAt": {"$gte": yesterday}
+    }).sort("createdAt", 1).to_list(100)
+    
+    user = await get_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    story_list = []
+    for story in stories:
+        story_list.append({
+            "id": story["id"],
+            "image": story["image"],
+            "createdAt": story["createdAt"].isoformat()
+        })
+    
+    return {
+        "user": {
+            "id": user["id"],
+            "username": user["username"],
+            "avatar": user["avatar"],
+            "isVerified": user.get("isVerified", False)
+        },
+        "stories": story_list
+    }
+
 # Admin Routes
 @api_router.post("/admin/login")
 async def admin_login(credentials: UserLogin):
