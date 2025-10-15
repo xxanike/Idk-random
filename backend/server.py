@@ -594,8 +594,10 @@ async def get_reels(
             avatar=user["avatar"],
             video=reel["video"],
             caption=reel["caption"],
+            music=reel.get("music"),
             likes=len(reel.get("likes", [])),
             isLiked=is_liked,
+            views=reel.get("views", 0),
             timestamp=get_relative_time(reel["createdAt"]),
             isVerified=user.get("isVerified", False)
         ))
