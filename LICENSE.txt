@@ -1,0 +1,38 @@
+Copyright (c) 2025 Apex Senpai
+
+All Rights Reserved.
+
+This repository and all of its contents (the “Materials”), including but not limited to source code, scripts, images, configuration files, documentation, and other digital assets, are the sole property of Apex Senpai and are protected under international copyright, intellectual property, and trade secret laws.
+
+### 1. Purpose
+The purpose of this license is to clearly define the legal restrictions and obligations regarding the access, use, and distribution of the Materials. This license establishes that the Materials are proprietary and confidential, and that unauthorized actions are strictly prohibited.
+
+### 2. Restrictions
+Without the explicit written permission of Apex Senpai, you are strictly prohibited from:
+
+1. **Copying**: Replicating any part of the Materials in any form or medium.
+2. **Modifying**: Altering, editing, translating, or creating derivative works from the Materials.
+3. **Distributing**: Sharing, selling, sublicensing, or publishing the Materials in any format.
+4. **Accessing without permission**: Viewing, opening, downloading, or using the Materials in any manner.
+5. **Reverse engineering**: Attempting to decompile, disassemble, or derive the source code or underlying structure of the Materials.
+6. **Public disclosure**: Making the Materials available to any third party, intentionally or unintentionally.
+
+### 3. Authorized Access
+Any access granted to the repository is strictly limited to those explicitly authorized by Apex Senpai. Authorization must be documented in writing or via direct contact with the copyright holder. Access does **not** confer any rights to copy, modify, distribute, or otherwise use the Materials beyond what is explicitly granted.
+
+### 4. Legal Consequences
+Violation of this license, including unauthorized access, copying, modification, or distribution of the Materials, constitutes a breach of copyright and trade secret laws and may result in civil and criminal penalties, including but not limited to lawsuits, injunctions, and claims for damages.
+
+### 5. Contact for Permissions
+For any requests regarding access, use, or modification of the Materials, contact:
+
+**Discord:** Jacon20 
+
+Only written permission from Apex Senpai constitutes valid authorization for any use of the Materials.
+
+### 6. Acceptance
+By accessing, viewing, or interacting with this repository in any manner, you acknowledge that you have read, understood, and agree to be bound by the terms of this license. Any unauthorized access or use constitutes a violation of this agreement.
+
+---
+
+**Summary:** This is a **full proprietary license**—you retain complete control over your code, no one can copy, edit, view, or distribute it without your permission, and it explicitly explains the legal basis and consequences.
