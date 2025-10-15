@@ -543,9 +543,14 @@ async def get_notifications(current_user_id: str = Depends(get_current_user)):
         
         image = None
         if notif.get("postId"):
-            post = await db.posts.find_one({"id": notif["postId"]})
-            if post:
-                image = post["image"]
+            if notif["type"] == "like_reel":
+                reel = await db.reels.find_one({"id": notif["postId"]})
+                if reel:
+                    image = reel["video"]  # Use video thumbnail or first frame
+            else:
+                post = await db.posts.find_one({"id": notif["postId"]})
+                if post:
+                    image = post["image"]
         
         result.append({
             "id": notif["id"],
