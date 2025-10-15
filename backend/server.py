@@ -534,6 +534,8 @@ async def get_notifications(current_user_id: str = Depends(get_current_user)):
         text = ""
         if notif["type"] == "like":
             text = "liked your photo"
+        elif notif["type"] == "like_reel":
+            text = "liked your reel"
         elif notif["type"] == "comment":
             text = "commented on your photo"
         elif notif["type"] == "follow":
