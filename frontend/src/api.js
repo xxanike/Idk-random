@@ -77,6 +77,22 @@ export const notificationAPI = {
   getNotifications: () => api.get('/notifications'),
 };
 
+// Reels APIs
+export const reelAPI = {
+  getReels: (page = 1, limit = 10) => api.get(`/reels?page=${page}&limit=${limit}`),
+  createReel: (data) => api.post('/reels', data),
+  likeReel: (reelId) => api.post(`/reels/${reelId}/like`),
+  unlikeReel: (reelId) => api.delete(`/reels/${reelId}/like`),
+  viewReel: (reelId) => api.post(`/reels/${reelId}/view`),
+};
+
+// Stories APIs
+export const storyAPI = {
+  getStories: () => api.get('/stories'),
+  createStory: (data) => api.post('/stories', data),
+  getUserStories: (userId) => api.get(`/stories/${userId}`),
+};
+
 // Admin APIs
 export const adminAPI = {
   login: (data) => api.post('/admin/login', data),
