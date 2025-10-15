@@ -627,8 +627,10 @@ async def create_reel(
         avatar=user["avatar"],
         video=reel.video,
         caption=reel.caption,
+        music=reel.music,
         likes=0,
         isLiked=False,
+        views=0,
         timestamp="just now",
         isVerified=user.get("isVerified", False)
     )
