@@ -166,3 +166,38 @@ class Token(BaseModel):
 class AdminVerifyUser(BaseModel):
     userId: str
     isVerified: bool
+
+# Reel Models
+class ReelCreate(BaseModel):
+    video: str
+    caption: str
+    music: Optional[str] = None
+
+class Reel(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    userId: str
+    video: str
+    caption: str
+    music: Optional[str] = None
+    likes: List[str] = []
+    views: int = 0
+    createdAt: datetime = Field(default_factory=datetime.utcnow)
+    
+    class Config:
+        json_encoders = {
+            datetime: lambda v: v.isoformat()
+        }
+
+class ReelResponse(BaseModel):
+    id: str
+    userId: str
+    username: str
+    avatar: str
+    video: str
+    caption: str
+    music: Optional[str] = None
+    likes: int
+    isLiked: bool
+    views: int
+    timestamp: str
+    isVerified: bool = False
