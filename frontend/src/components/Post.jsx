@@ -92,7 +92,12 @@ const Post = ({ post, onLike, onSave, onComment }) => {
 
         {/* Caption */}
         <div className="mb-2">
-          <span className="font-semibold text-sm mr-2">{post.username}</span>
+          <div className="flex items-center space-x-1">
+            <span className="font-semibold text-sm">{post.username}</span>
+            {post.isVerified && (
+              <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 fill-blue-500" />
+            )}
+          </div>
           <span className="text-sm">{post.caption}</span>
         </div>
 
