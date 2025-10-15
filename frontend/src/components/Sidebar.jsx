@@ -11,6 +11,7 @@ const Sidebar = () => {
     { path: '/', icon: Home, label: 'Home' },
     { path: '/search', icon: Search, label: 'Search' },
     { path: '/explore', icon: Compass, label: 'Explore' },
+    { path: '/reels', icon: PlusSquare, label: 'Reels' },
     { path: '/messages', icon: MessageCircle, label: 'Messages' },
     { path: '/notifications', icon: Heart, label: 'Notifications' },
     { path: '/profile', icon: User, label: 'Profile' }
