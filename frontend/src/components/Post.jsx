@@ -122,7 +122,12 @@ const Post = ({ post, onLike, onSave, onComment }) => {
                   className="w-6 h-6 rounded-full object-cover"
                 />
                 <div className="flex-1">
-                  <span className="font-semibold text-sm mr-2">{comment.username}</span>
+                  <div className="flex items-center space-x-1">
+                    <span className="font-semibold text-sm">{comment.username}</span>
+                    {comment.isVerified && (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 fill-blue-500" />
+                    )}
+                  </div>
                   <span className="text-sm">{comment.text}</span>
                 </div>
               </div>
